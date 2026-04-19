@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta >
+<title>Password Generator</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:Arial;
+  font-weight:700;
+}
+
+body{
+  margin:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  transition:0.3s;
+}
+
+/* الوضع */
+.dark{background:#0f172a;color:white;}
+.light{background:#f3f4f6;color:black;}
+
+/* الكونتينر */
+.container{
+  width:92%;
+  max-width:450px;
+  padding:20px;
+  border-radius:14px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(10px);
+}
+
+/* top bar */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+
+.theme-btn{
+  width:42px;
+  height:42px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#1f2937;
+  color:white;
+}
+
+/* inputs */
+input{
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border:none;
+  border-radius:10px;
+}
+
+/* generate */
+.generate{
+  width:100%;
+  padding:12px;
+  margin-top:8px;
+  border:none;
+  border-radius:10px;
+  background:#f792;
+  color:white;
+  cursor:pointer;
+}
+
+/* result */
+.result-box{
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+}
+
+#result{
+  flex:1;
+  padding:12px;
+  border-radius:10px;
+  background:rgba(0,0,0,0.2);
+  word-break:break-all;
+}
+
+/* icons */
+.icon-btn{
+  width:42px;
+  height:42px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+.copy{background:#22c55e;}
+.share{background:#f97316;}
+
+/* ================= SETTINGS ================= */
+.settings{
+  margin-top:10px;
+}
+
+.setting{
+  display:flex;
+  justify-content:space-between;
+  padding:10px;
+  margin:6px 0;
+  background:rgba(0,0,0,0.15);
+  border-radius:10px;
+}
+
+/* switch */
+.switch{
+  position:relative;
+  width:42px;
+  height:22px;
+}
+
+.switch input{display:none;}
+
+.slider{
+  position:absolute;
+  inset:0;
+  background:#777;
+  border-radius:20px;
+}
+
+.slider:before{
+  content:"";
+  position:absolute;
+  width:16px;
+  height:16px;
+  left:3px;
+  top:3px;
+  background:white;
+  border-radius:50%;
+  transition:0.3s;
+}
+
+.switch input:checked + .slider{
+  background:#3b82f6;
+}
+
+.switch input:checked + .slider:before{
+  transform:translateX(20px);
+}
+
+/* 🖥️ اللابتوب */
+@media(min-width:900px){
+  .container{
+    max-width:900px;
+    padding:40px;
+  }
+
+  input{
+    padding:16px;
+    font-size:18px;
+  }
+
+  .generate{
+    padding:16px;
+    font-size:18px;
+  }
+
+  #result{
+    padding:18px;
+    font-size:18px;
+  }
+
+  .icon-btn{
+    width:55px;
+    height:55px;
+    font-size:22px;
+  }
+}
+
+</style>
+</head>
+
+<body class="dark">
+
+<div class="container">
+
+  <!-- top -->
+  <div class="topbar">
+    <h3>🔐 Password</h3>
+    <button class="theme-btn" onclick="toggleTheme()" id="icon">🌙</button>
+  </div>
+
+  <input type="text" id="username" placeholder="اسمك (اختياري)">
+  <input type="number" id="length" value="12">
+
+  <!-- 🔥 SETTINGS (رجعت زي الأول) -->
+  <div class="settings">
+
+    <div class="setting">
+      <span>حروف كبيرة</span>
+      <label class="switch">
+        <input type="checkbox" id="upper" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting">
+      <span>حروف صغيرة</span>
+      <label class="switch">
+        <input type="checkbox" id="lower" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting">
+      <span>أرقام</span>
+      <label class="switch">
+        <input type="checkbox" id="numbers" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting">
+      <span>رموز</span>
+      <label class="switch">
+        <input type="checkbox" id="symbols" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+  </div>
+
+  <button class="generate" onclick="generate()">🚀 توليد</button>
+
+  <!-- result -->
+  <div class="result-box">
+
+    <div id="result"></div>
+
+    <button class="icon-btn copy" onclick="copy()">📄</button>
+
+    <button class="icon-btn share" onclick="share()">📤</button>
+
+  </div>
+
+</div>
+
+<script>
+
+function generate(){
+
+  let chars="";
+
+  if(upper.checked) chars+="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if(lower.checked) chars+="abcdefghijklmnopqrstuvwxyz";
+  if(numbers.checked) chars+="0123456789";
+  if(symbols.checked) chars+="!@#$%^&*";
+
+  let len=document.getElementById("length").value;
+  let pass="";
+
+  for(let i=0;i<len;i++){
+    pass+=chars[Math.floor(Math.random()*chars.length)];
+  }
+
+  let name=document.getElementById("username").value;
+  if(name) pass=name.slice(0,2)+pass;
+
+  result.innerText=pass;
+}
+
+/* نسخ */
+function copy(){
+  navigator.clipboard.writeText(result.innerText);
+  alert("تم النسخ ✅");
+}
+
+/* مشاركة */
+function share(){
+  if(navigator.share){
+    navigator.share({text:result.innerText});
+  }else{
+    alert("غير مدعوم");
+  }
+}
+
+/* وضع */
+function toggleTheme(){
+  document.body.classList.toggle("light");
+  document.body.classList.toggle("dark");
+
+  let icon=document.getElementById("icon");
+
+  if(document.body.classList.contains("light")){
+    icon.innerText="☀️";
+  }else{
+    icon.innerText="🌙";
+  }
+}
+
+</script>
+</body>
+</html>
